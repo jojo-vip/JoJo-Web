@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cayo Perico Hospital - Gestion Hospitalière GTA RP</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #0e1628, #1f2a44, #415a77);
+        color: white;
+        padding: 20px;
+        margin: 0;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .header h1 {
+        font-size: 2.5em;
+        margin: 0;
+        text-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+
+    .header p {
+        font-size: 1.2em;
+        opacity: 0.8;
+    }
+
+    .tabs {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .tab {
+        background: rgba(0,0,0,0.4);
+        padding: 10px 20px;
+        border-radius: 10px 10px 0 0;
+        cursor: pointer;
+        margin: 0 5px 5px 5px;
+        transition: background 0.3s;
+        border: 1px solid rgba(255,255,255,0.15);
+        border-bottom: none;
+    }
+
+    .tab.active {
+        background: rgba(58, 134, 255, 0.8);
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .card {
+        background: rgba(0,0,0,0.4);
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(255,255,255,0.15);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .card h2 {
+        margin-top: 0;
+        color: #3a86ff;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 6px;
+        border: none;
+        margin-top: 5px;
+        background: rgba(255,255,255,0.1);
+        color: white;
+        box-sizing: border-box;
+    }
+
+    input::placeholder, select::placeholder, textarea::placeholder { 
+        color: #ccc; 
+    }
+
+    button {
+        padding: 10px 15px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        color: white;
+        font-weight: bold;
+        margin-right: 10px;
+        transition: background 0.3s;
+    }
+
+    .btn-add { background: #3a86ff; }
+    .btn-add:hover { background: #2a6bcc; }
+    .btn-edit { background: #ffbe0b; }
+    .btn-edit:hover { background: #e6a800; }
+    .btn-del { background: #ff4d4d; }
+    .btn-del:hover { background: #cc3d3d; }
+    .btn-export { background: #28a745; }
+    .btn-export:hover { background: #218838; }
+
+    .entry {
+        background: rgba(255,255,255,0.08);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        border-left: 4px solid #3a86ff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .entry-info {
+        flex-grow: 1;
+    }
+
+    .entry-actions {
+        display: flex;
+        gap: 5px;
+    }
+
+    .stats {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .stat {
+        background: rgba(0,0,0,0.4);
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        flex: 1;
+        margin: 5px;
+        border: 1px solid rgba(255,255,255,0.15);
+        min-width: 150px;
+    }
+
+    .stat h3 {
+        margin: 0;
+        font-size: 2em;
+        color: #3a86ff;
+    }
+
+    .stat p {
+        margin: 5px 0 0 0;
+        opacity: 0.8;
+    }
+
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.55);
+        backdrop-filter: blur(5px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+    .overlay.active {
+        display: flex;
+    }
+
+    .popup {
+        background: rgba(20,25,40,0.95);
+        padding: 20px;
+        width: 90%;
+        max-width: 400px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.2);
+        box-shadow: 0 0 25px rgba(0,0,0,0.6);
+        animation: popupIn .25s ease;
+    }
+
+    @keyframes popupIn {
+        from { transform: scale(0.85); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .popup-buttons {
+        margin-top: 15px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .btn-cancel {
+        background: #6c757d;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        flex: 1;
+    }
+
+    .btn-confirm {
+        background: #ff4d4d;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        flex: 1;
+    }
+
+    /* CALCULATRICE */
+    .calculator {
+        max-width: 400px;
+        margin: 0 auto;
+        background: linear-gradient(145deg, #1a1f35, #252d47);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 
+            0 10px 40px rgba(0,0,0,0.5),
+            inset 0 1px 0 rgba(255,255,255,0.1);
+        border: 1px solid rgba(58, 134, 255, 0.3);
+    }
+
+    .calc-display {
+        background: linear-gradient(145deg, #0a0e1a, #151a2e);
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        border: 2px solid rgba(58, 134, 255, 0.2);
+        box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+        min-height: 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+
+    .calc-previous {
+        font-size: 0.9em;
+        color: #888;
+        text-align: right;
+        min-height: 20px;
+        margin-bottom: 5px;
+    }
+
+    .calc-current {
+        font-size: 2.5em;
+        color: #3a86ff;
+        text-align: right;
+        font-weight: 300;
+        text-shadow: 0 0 20px rgba(58, 134, 255, 0.5);
+        word-wrap: break-word;
+        word-break: break-all;
+    }
+
+    .calc-buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+
+    .calc-btn {
+        background: linear-gradient(145deg, #2a3347, #1f2638);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: white;
+        padding: 25px;
+        border-radius: 12px;
+        font-size: 1.3em;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 
+            0 4px 6px rgba(0,0,0,0.3),
+            inset 0 1px 0 rgba(255,255,255,0.1);
+        font-weight: 500;
+        margin: 0;
+    }
+
+    .calc-btn:hover {
+        background: linear-gradient(145deg, #3a4557, #2f3848);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+    }
+
+    .calc-btn:active {
+        transform: translateY(0);
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+    }
+
+    .calc-btn.operator {
+        background: linear-gradient(145deg, #3a86ff, #2a6bcc);
+        color: white;
+        font-weight: 600;
+    }
+
+    .calc-btn.operator:hover {
+        background: linear-gradient(145deg, #4a96ff, #3a7bdc);
+    }
+
+    .calc-btn.equals {
+        background: linear-gradient(145deg, #28a745, #218838);
+        grid-column: span 2;
+        font-weight: 600;
+    }
+
+    .calc-btn.equals:hover {
+        background: linear-gradient(145deg, #38b755, #298848);
+    }
+
+    .calc-btn.clear {
+        background: linear-gradient(145deg, #ff4d4d, #cc3d3d);
+        font-weight: 600;
+    }
+
+    .calc-btn.clear:hover {
+        background: linear-gradient(145deg, #ff6d6d, #dc4d4d);
+    }
+
+    .calc-btn.zero {
+        grid-column: span 2;
+    }
+
+    @media (max-width: 768px) {
+        .entry {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .entry-actions {
+            margin-top: 10px;
+            width: 100%;
+            justify-content: flex-end;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-hospital"></i> Cayo Perico Hospital</h1>
+        <p>Gestion Hospitalière pour GTA RP</p>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('patients')">Patients</div>
+        <div class="tab" onclick="showTab('inventory')">Inventaire</div>
+        <div class="tab" onclick="showTab('staff')">Personnel</div>
+        <div class="tab" onclick="showTab('stats')">Statistiques</div>
+        <div class="tab" onclick="showTab('calculator')">Calculatrice</div>
+    </div>
+
+    <div id="patients" class="tab-content active">
+        <div class="card">
+            <h2><i class="fas fa-user-plus"></i> Ajouter un Patient</h2>
+            <div class="form-group">
+                <label>Nom :</label>
+                <input type="text" id="personName" placeholder="Ex: John Doe">
+            </div>
+            <div class="form-group">
+                <label>Âge :</label>
+                <input type="number" id="personAge" placeholder="Ex: 25">
+            </div>
+            <div class="form-group">
+                <label>Diagnostic :</label>
+                <input type="text" id="diagnosis" placeholder="Ex: Fracture du bras">
+            </div>
+            <div class="form-group">
+                <label>Médicament :</label>
+                <input type="text" id="pillName" placeholder="Ex: Ibuprofen 200mg">
+            </div>
+            <div class="form-group">
+                <label>Type de Traitement :</label>
+                <select id="treatmentType">
+                    <option value="Médicament">Médicament</option>
+                    <option value="Chirurgie">Chirurgie</option>
+                    <option value="Urgence">Urgence</option>
+                    <option value="Consultation">Consultation</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Coût ($):</label>
+                <input type="number" id="cost" placeholder="Ex: 500">
+            </div>
+            <div class="form-group">
+                <label>Médecin :</label>
+                <input type="text" id="doctor" placeholder="Ex: Dr. Smith">
+            </div>
+            <button class="btn-add" onclick="addEntry()"><i class="fas fa-plus"></i> Ajouter</button>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-list"></i> Historique des Patients (<span id="count">0</span>)</h2>
+            <div id="entries"></div>
+            <button class="btn-export" onclick="exportData()"><i class="fas fa-download"></i> Exporter en CSV</button>
+        </div>
+    </div>
+
+    <div id="inventory" class="tab-content">
+        <div class="card">
+            <h2><i class="fas fa-boxes"></i> Ajouter un Médicament</h2>
+            <div class="form-group">
+                <label>Nom du Médicament :</label>
+                <input type="text" id="medName" placeholder="Ex: Ibuprofen">
+            </div>
+            <div class="form-group">
+                <label>Quantité :</label>
+                <input type="number" id="medQuantity" placeholder="Ex: 100">
+            </div>
+            <div class="form-group">
+                <label>Description :</label>
+                <input type="text" id="medDescription" placeholder="Ex: Anti-inflammatoire">
+            </div>
+            <div class="form-group">
+                <label>Prix Unitaire ($):</label>
+                <input type="number" id="medPrice" placeholder="Ex: 5">
+            </div>
+            <button class="btn-add" onclick="addMedicine()"><i class="fas fa-plus"></i> Ajouter</button>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-list"></i> Inventaire des Médicaments (<span id="medCount">0</span>)</h2>
+            <div id="medicines"></div>
+        </div>
+    </div>
+
+    <div id="staff" class="tab-content">
+        <div class="card">
+            <h2><i class="fas fa-users"></i> Ajouter du Personnel</h2>
+            <div class="form-group">
+                <label>Nom :</label>
+                <input type="text" id="staffName" placeholder="Ex: Dr. Smith">
+            </div>
+            <div class="form-group">
+                <label>Rôle :</label>
+                <select id="staffRole">
+                    <option value="Médecin">Médecin</option>
+                    <option value="Infirmier">Infirmier</option>
+                    <option value="Administrateur">Administrateur</option>
+                    <option value="Autre">Autre</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Salaire ($):</label>
+                <input type="number" id="staffSalary" placeholder="Ex: 5000">
+            </div>
+            <div class="form-group">
+                <label>Département :</label>
+                <input type="text" id="staffDepartment" placeholder="Ex: Urgences">
+            </div>
+            <button class="btn-add" onclick="addStaff()"><i class="fas fa-plus"></i> Ajouter</button>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-list"></i> Liste du Personnel (<span id="staffCount">0</span>)</h2>
+            <div id="staffList"></div>
+        </div>
+    </div>
+
+    <div id="stats" class="tab-content">
+        <div class="stats">
+            <div class="stat">
+                <h3 id="totalPatients">0</h3>
+                <p>Patients Totaux</p>
+            </div>
+            <div class="stat">
+                <h3 id="totalCost">0$</h3>
+                <p>Coûts Totaux</p>
+            </div>
+            <div class="stat">
+                <h3 id="avgCost">0$</h3>
+                <p>Coût Moyen</p>
+            </div>
+            <div class="stat">
+                <h3 id="emergencies">0</h3>
+                <p>Urgences</p>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat">
+                <h3 id="totalMedicines">0</h3>
+                <p>Médicaments en Stock</p>
+            </div>
+            <div class="stat">
+                <h3 id="totalStaff">0</h3>
+                <p>Membres du Personnel</p>
+            </div>
+            <div class="stat">
+                <h3 id="totalSalary">0$</h3>
+                <p>Salaire Total</p>
+            </div>
+            <div class="stat">
+                <h3 id="avgSalary">0$</h3>
+                <p>Salaire Moyen</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="calculator" class="tab-content">
+        <div class="card">
+            <h2 style="text-align: center;"><i class="fas fa-calculator"></i> Calculatrice Premium</h2>
+            <div class="calculator">
+                <div class="calc-display">
+                    <div class="calc-previous" id="calcPrevious"></div>
+                    <div class="calc-current" id="calcCurrent">0</div>
+                </div>
+                <div class="calc-buttons">
+                    <button class="calc-btn clear" onclick="calcClear()">AC</button>
+                    <button class="calc-btn operator" onclick="calcDelete()">⌫</button>
+                    <button class="calc-btn operator" onclick="calcOperate('%')">%</button>
+                    <button class="calc-btn operator" onclick="calcOperate('/')">÷</button>
+                    
+                    <button class="calc-btn" onclick="calcNumber('7')">7</button>
+                    <button class="calc-btn" onclick="calcNumber('8')">8</button>
+                    <button class="calc-btn" onclick="calcNumber('9')">9</button>
+                    <button class="calc-btn operator" onclick="calcOperate('*')">×</button>
+                    
+                    <button class="calc-btn" onclick="calcNumber('4')">4</button>
+                    <button class="calc-btn" onclick="calcNumber('5')">5</button>
+                    <button class="calc-btn" onclick="calcNumber('6')">6</button>
+                    <button class="calc-btn operator" onclick="calcOperate('-')">−</button>
+                    
+                    <button class="calc-btn" onclick="calcNumber('1')">1</button>
+                    <button class="calc-btn" onclick="calcNumber('2')">2</button>
+                    <button class="calc-btn" onclick="calcNumber('3')">3</button>
+                    <button class="calc-btn operator" onclick="calcOperate('+')">+</button>
+                    
+                    <button class="calc-btn zero" onclick="calcNumber('0')">0</button>
+                    <button class="calc-btn" onclick="calcNumber('.')">.</button>
+                    <button class="calc-btn equals" onclick="calcEquals()">=</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="popupOverlay" class="overlay">
+    <div class="popup">
+        <h3 id="popupTitle"></h3>
+        <div id="popupContent"></div>
+        <div class="popup-buttons">
+            <button id="popupCancel" class="btn-cancel">Annuler</button>
+            <button id="popupConfirm" class="btn-confirm">Confirmer</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let entries = [];
+let medicines = [];
+let staff = [];
+let editingId = null;
+let popupCallback = null;
+
+function initData() {
+    entries = JSON.parse(localStorage.getItem('hospitalEntries')) || [];
+    medicines = JSON.parse(localStorage.getItem('hospitalMedicines')) || [];
+    staff = JSON.parse(localStorage.getItem('hospitalStaff')) || [];
+    renderEntries();
+    renderMedicines();
+    renderStaff();
+}
+
+function showTab(tabId) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+}
+
+function updateCount() {
+    document.getElementById("count").textContent = entries.length;
+    document.getElementById("medCount").textContent = medicines.length;
+    document.getElementById("staffCount").textContent = staff.length;
+    updateStats();
+}
+
+function updateStats() {
+    const totalPatients = entries.length;
+    const totalCost = entries.reduce((sum, e) => sum + (parseFloat(e.cost) || 0), 0);
+    const avgCost = totalPatients > 0 ? (totalCost / totalPatients).toFixed(2) : 0;
+    const emergencies = entries.filter(e => e.treatmentType === 'Urgence').length;
+    const totalMedicines = medicines.reduce((sum, m) => sum + (parseInt(m.quantity) || 0), 0);
+    const totalStaff = staff.length;
+    const totalSalary = staff.reduce((sum, s) => sum + (parseFloat(s.salary) || 0), 0);
+    const avgSalary = totalStaff > 0 ? (totalSalary / totalStaff).toFixed(2) : 0;
+
+    document.getElementById("totalPatients").textContent = totalPatients;
+    document.getElementById("totalCost").textContent = totalCost + '$';
+    document.getElementById("avgCost").textContent = avgCost + '$';
+    document.getElementById("emergencies").textContent = emergencies;
+    document.getElementById("totalMedicines").textContent = totalMedicines;
+    document.getElementById("totalStaff").textContent = totalStaff;
+    document.getElementById("totalSalary").textContent = totalSalary + '$';
+    document.getElementById("avgSalary").textContent = avgSalary + '$';
+}
+
+function showPopup(title, content, callback) {
+    document.getElementById("popupTitle").textContent = title;
+    document.getElementById("popupContent").innerHTML = content;
+    document.getElementById("popupOverlay").classList.add('active');
+    popupCallback = callback;
+}
+
+function hidePopup() {
+    document.getElementById("popupOverlay").classList.remove('active');
+    popupCallback = null;
+}
+
+document.getElementById("popupCancel").onclick = hidePopup;
+document.getElementById("popupConfirm").onclick = () => {
+    if (popupCallback) popupCallback();
+    hidePopup();
+};
+
+function renderEntries() {
+    const div = document.getElementById("entries");
+
+    if (entries.length === 0) {
+        div.innerHTML = "<i>Aucun patient enregistré</i>";
+        updateCount();
+        return;
+    }
+
+    div.innerHTML = entries.map(e => `
+        <div class="entry">
+            <div class="entry-info">
+                <b>${e.person} (${e.age} ans)</b> - <span style="color:#3a86ff">${e.diagnosis}</span><br>
+                Médicament: ${e.pill} | Type: ${e.treatmentType} | Coût: ${e.cost}$ | Médecin: ${e.doctor}<br>
+                <small>${e.time}</small>
+            </div>
+            <div class="entry-actions">
+                <button class="btn-edit" onclick="editEntry('${e.id}')"><i class="fas fa-edit"></i></button>
+                <button class="btn-del" onclick="confirmDelete('${e.id}', 'patient')"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join("");
+
+    updateCount();
+}
+
+function addEntry() {
+    const person = document.getElementById("personName").value.trim();
+    const age = document.getElementById("personAge").value.trim();
+    const diagnosis = document.getElementById("diagnosis").value.trim();
+    const pill = document.getElementById("pillName").value.trim();
+    const treatmentType = document.getElementById("treatmentType").value;
+    const cost = document.getElementById("cost").value.trim();
+    const doctor = document.getElementById("doctor").value.trim();
+
+    if (!person || !age || !diagnosis || !pill || !cost || !doctor) {
+        showPopup("Erreur", "Merci de remplir tous les champs.", null);
+        return;
+    }
+
+    const entry = {
+        id: Date.now().toString(),
+        person,
+        age,
+        diagnosis,
+        pill,
+        treatmentType,
+        cost,
+        doctor,
+        time: new Date().toLocaleString('fr-FR')
+    };
+
+    entries.unshift(entry);
+    localStorage.setItem('hospitalEntries', JSON.stringify(entries));
+    renderEntries();
+    clearPatientForm();
+}
+
+function clearPatientForm() {
+    document.getElementById("personName").value = '';
+    document.getElementById("personAge").value = '';
+    document.getElementById("diagnosis").value = '';
+    document.getElementById("pillName").value = '';
+    document.getElementById("cost").value = '';
+    document.getElementById("doctor").value = '';
+}
+
+function editEntry(id) {
+    const entry = entries.find(e => e.id === id);
+    if (!entry) return;
+
+    document.getElementById("personName").value = entry.person;
+    document.getElementById("personAge").value = entry.age;
+    document.getElementById("diagnosis").value = entry.diagnosis;
+    document.getElementById("pillName").value = entry.pill;
+    document.getElementById("treatmentType").value = entry.treatmentType;
+    document.getElementById("cost").value = entry.cost;
+    document.getElementById("doctor").value = entry.doctor;
+
+    editingId = id;
+    const addBtn = document.querySelector('#patients .btn-add');
+    addBtn.innerHTML = '<i class="fas fa-save"></i> Sauvegarder';
+    addBtn.onclick = saveEdit;
+}
+
+function saveEdit() {
+    const person = document.getElementById("personName").value.trim();
+    const age = document.getElementById("personAge").value.trim();
+    const diagnosis = document.getElementById("diagnosis").value.trim();
+    const pill = document.getElementById("pillName").value.trim();
+    const treatmentType = document.getElementById("treatmentType").value;
+    const cost = document.getElementById("cost").value.trim();
+    const doctor = document.getElementById("doctor").value.trim();
+
+    if (!person || !age || !diagnosis || !pill || !cost || !doctor) {
+        showPopup("Erreur", "Merci de remplir tous les champs.", null);
+        return;
+    }
+
+    const index = entries.findIndex(e => e.id === editingId);
+    if (index !== -1) {
+        entries[index] = {
+            ...entries[index],
+            person,
+            age,
+            diagnosis,
+            pill,
+            treatmentType,
+            cost,
+            doctor
+        };
+        localStorage.setItem('hospitalEntries', JSON.stringify(entries));
+        renderEntries();
+        clearPatientForm();
+        
+        const addBtn = document.querySelector('#patients .btn-add');
+        addBtn.innerHTML = '<i class="fas fa-plus"></i> Ajouter';
+        addBtn.onclick = addEntry;
+        editingId = null;
+    }
+}
+
+function confirmDelete(id, type) {
+    showPopup(
+        "Confirmation",
+        `Êtes-vous sûr de vouloir supprimer cet élément ?`,
+        () => {
+            if (type === 'patient') deleteEntry(id);
+            else if (type === 'medicine') deleteMedicine(id);
+            else if (type === 'staff') deleteStaff(id);
+        }
+    );
+}
+
+function deleteEntry(id) {
+    entries = entries.filter(e => e.id !== id);
+    localStorage.setItem('hospitalEntries', JSON.stringify(entries));
+    renderEntries();
+}
+
+function addMedicine() {
+    const name = document.getElementById("medName").value.trim();
+    const quantity = document.getElementById("medQuantity").value.trim();
+    const description = document.getElementById("medDescription").value.trim();
+    const price = document.getElementById("medPrice").value.trim();
+
+    if (!name || !quantity || !description || !price) {
+        showPopup("Erreur", "Merci de remplir tous les champs.", null);
+        return;
+    }
+
+    const medicine = {
+        id: Date.now().toString(),
+        name,
+        quantity,
+        description,
+        price,
+        time: new Date().toLocaleString('fr-FR')
+    };
+
+    medicines.unshift(medicine);
+    localStorage.setItem('hospitalMedicines', JSON.stringify(medicines));
+    renderMedicines();
+    
+    document.getElementById("medName").value = '';
+    document.getElementById("medQuantity").value = '';
+    document.getElementById("medDescription").value = '';
+    document.getElementById("medPrice").value = '';
+}
+
+function renderMedicines() {
+    const div = document.getElementById("medicines");
+
+    if (medicines.length === 0) {
+        div.innerHTML = "<i>Aucun médicament en stock</i>";
+        updateCount();
+        return;
+    }
+
+    div.innerHTML = medicines.map(m => `
+        <div class="entry">
+            <div class="entry-info">
+                <b>${m.name}</b> - Quantité: ${m.quantity}<br>
+                ${m.description} | Prix: ${m.price}$<br>
+                <small>${m.time}</small>
+            </div>
+            <div class="entry-actions">
+                <button class="btn-del" onclick="confirmDelete('${m.id}', 'medicine')"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join("");
+
+    updateCount();
+}
+
+function deleteMedicine(id) {
+    medicines = medicines.filter(m => m.id !== id);
+    localStorage.setItem('hospitalMedicines', JSON.stringify(medicines));
+    renderMedicines();
+}
+
+function addStaff() {
+    const name = document.getElementById("staffName").value.trim();
+    const role = document.getElementById("staffRole").value;
+    const salary = document.getElementById("staffSalary").value.trim();
+    const department = document.getElementById("staffDepartment").value.trim();
+
+    if (!name || !salary || !department) {
+        showPopup("Erreur", "Merci de remplir tous les champs.", null);
+        return;
+    }
+
+    const member = {
+        id: Date.now().toString(),
+        name,
+        role,
+        salary,
+        department,
+        time: new Date().toLocaleString('fr-FR')
+    };
+
+    staff.unshift(member);
+    localStorage.setItem('hospitalStaff', JSON.stringify(staff));
+    renderStaff();
+    
+    document.getElementById("staffName").value = '';
+    document.getElementById("staffSalary").value = '';
+    document.getElementById("staffDepartment").value = '';
+}
+
+function renderStaff() {
+    const div = document.getElementById("staffList");
+
+    if (staff.length === 0) {
+        div.innerHTML = "<i>Aucun membre du personnel</i>";
+        updateCount();
+        return;
+    }
+
+    div.innerHTML = staff.map(s => `
+        <div class="entry">
+            <div class="entry-info">
+                <b>${s.name}</b> - ${s.role}<br>
+                Département: ${s.department} | Salaire: ${s.salary}$<br>
+                <small>${s.time}</small>
+            </div>
+            <div class="entry-actions">
+                <button class="btn-del" onclick="confirmDelete('${s.id}', 'staff')"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join("");
+
+    updateCount();
+}
+
+function deleteStaff(id) {
+    staff = staff.filter(s => s.id !== id);
+    localStorage.setItem('hospitalStaff', JSON.stringify(staff));
+    renderStaff();
+}
+
+function exportData() {
+    if (entries.length === 0) {
+        showPopup("Erreur", "Aucune donnée à exporter.", null);
+        return;
+    }
+
+    let csv = "Nom,Âge,Diagnostic,Médicament,Type,Coût,Médecin,Date\n";
+    entries.forEach(e => {
+        csv += `"${e.person}","${e.age}","${e.diagnosis}","${e.pill}","${e.treatmentType}","${e.cost}","${e.doctor}","${e.time}"\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `patients_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+initData();
+
+// CALCULATRICE
+let calcCurrentValue = '0';
+let calcPreviousValue = '';
+let calcOperation = null;
+let calcWaitingForNewValue = false;
+
+function updateCalcDisplay() {
+    document.getElementById('calcCurrent').textContent = calcCurrentValue;
+    if (calcPreviousValue && calcOperation) {
+        const opSymbol = calcOperation === '*' ? '×' : calcOperation === '/' ? '÷' : calcOperation === '-' ? '−' : calcOperation;
+        document.getElementById('calcPrevious').textContent = `${calcPreviousValue} ${opSymbol}`;
+    } else {
+        document.getElementById('calcPrevious').textContent = '';
+    }
+}
+
+function calcNumber(num) {
+    if (calcWaitingForNewValue) {
+        calcCurrentValue = num;
+        calcWaitingForNewValue = false;
+    } else {
+        if (calcCurrentValue === '0' && num !== '.') {
+            calcCurrentValue = num;
+        } else if (num === '.' && calcCurrentValue.includes('.')) {
+            return;
+        } else {
+            calcCurrentValue += num;
+        }
+    }
+    updateCalcDisplay();
+}
+
+function calcOperate(op) {
+    if (calcOperation && !calcWaitingForNewValue) {
+        calcEquals();
+    }
+    calcPreviousValue = calcCurrentValue;
+    calcOperation = op;
+    calcWaitingForNewValue = true;
+    updateCalcDisplay();
+}
+
+function calcEquals() {
+    if (!calcOperation || !calcPreviousValue) return;
+    
+    const prev = parseFloat(calcPreviousValue);
+    const current = parseFloat(calcCurrentValue);
+    let result;
+
+    switch(calcOperation) {
+        case '+':
+            result = prev + current;
+            break;
+        case '-':
+            result = prev - current;
+            break;
+        case '*':
+            result = prev * current;
+            break;
+        case '/':
+            result = current !== 0 ? prev / current : 'Erreur';
+            break;
+        case '%':
+            result = prev % current;
+            break;
+        default:
+            return;
+    }
+
+    if (result === 'Erreur') {
+        calcCurrentValue = 'Erreur';
+    } else {
+        calcCurrentValue = String(Math.round(result * 100000000) / 100000000);
+    }
+    
+    calcOperation = null;
+    calcPreviousValue = '';
+    calcWaitingForNewValue = true;
+    updateCalcDisplay();
+}
+
+function calcClear() {
+    calcCurrentValue = '0';
+    calcPreviousValue = '';
+    calcOperation = null;
+    calcWaitingForNewValue = false;
+    updateCalcDisplay();
+}
+
+function calcDelete() {
+    if (calcCurrentValue === 'Erreur') {
+        calcClear();
+        return;
+    }
+    if (calcCurrentValue.length === 1) {
+        calcCurrentValue = '0';
+    } else {
+        calcCurrentValue = calcCurrentValue.slice(0, -1);
+    }
+    updateCalcDisplay();
+}
+
+// Support clavier pour la calculatrice
+document.addEventListener('keydown', (e) => {
+    const activeTab = document.querySelector('.tab-content.active');
+    if (activeTab.id !== 'calculator') return;
+
+    if (e.key >= '0' && e.key <= '9') {
+        calcNumber(e.key);
+    } else if (e.key === '.') {
+        calcNumber('.');
+    } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+        calcOperate(e.key);
+    } else if (e.key === '%') {
+        calcOperate('%');
+    } else if (e.key === 'Enter' || e.key === '=') {
+        e.preventDefault();
+        calcEquals();
+    } else if (e.key === 'Escape') {
+        calcClear();
+    } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        calcDelete();
+    }
+});
+</script>
+</body>
+</html>
